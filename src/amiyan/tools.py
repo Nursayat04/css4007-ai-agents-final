@@ -1,11 +1,12 @@
 """Tools exposed to the LLM. All calculations are done here, in plain code.
 
-Status: analyze_expenses and find_subscriptions are implemented; the rest are stubs.
+All three tools, their schemas for the LLM, argument validation and execution are implemented.
 """
 from __future__ import annotations
 
 import re
 from collections import defaultdict
+from datetime import timedelta
 from statistics import median
 
 
@@ -90,28 +91,142 @@ def find_subscriptions(transactions: list[dict], min_occurrences: int = 2) -> di
 
 
 def forecast_balance(transactions: list[dict], days: int, current_balance: float | None = None) -> dict:
-    """Estimate the balance after N days (pure arithmetic, no LLM).
+    """Estimate the balance after N days. Pure arithmetic, no LLM involved."""
+    if current_balance is None:
+        return {"error": "current_balance is required. Ask the user for their current balance."}
 
-    TODO: implement.
-    """
-    raise NotImplementedError
+    as_of = max(t["date"] for t in transactions)
+    span_days = (as_of - min(t["date"] for t in transactions)).days + 1
+
+    subs = find_subscriptions(transactions)["subscriptions"]
+    sub_merchants = {s["merchant"] for s in subs}
+
+    variable_spend = sum(-t["amount"] for t in transactions
+                         if t["amount"] < 0 and t["merchant"] not in sub_merchants)
+    income = sum(t["amount"] for t in transactions if t["amount"] > 0)
+    daily_spend = variable_spend / span_days
+    daily_income = income / span_days
+
+    end = as_of + timedelta(days=days)
+    upcoming = 0.0
+    for s in subs:
+        next_date = as_of.fromisoformat(s["last_payment"]) + timedelta(days=s["interval_days"])
+        while next_date <= end:
+            upcoming += s["amount"]
+            next_date += timedelta(days=s["interval_days"])
+
+    expected = current_balance - daily_spend * days + daily_income * days - upcoming
+    return {
+        "as_of": as_of.isoformat(),
+        "days": days,
+        "current_balance": current_balance,
+        "expected_balance": round(expected, 2),
+        "breakdown": {
+            "variable_spending": round(daily_spend * days, 2),
+            "expected_income": round(daily_income * days, 2),
+            "recurring_payments": round(upcoming, 2),
+        },
+        "assumptions": [
+            "Spending and income continue at the average daily rate of the loaded history.",
+            "Detected subscriptions are paid on their regular schedule.",
+            f"Forecast starts from the last transaction date ({as_of.isoformat()}).",
+        ],
+    }
 
 
-# TODO: JSON schemas of the tools that are sent to the LLM
-TOOL_SCHEMAS: list[dict] = []
+# ------------------------------------------------------- schemas for the LLM
+
+TOOL_SPECS = {
+    "analyze_expenses": {
+        "description": "Spending totals per category and top merchants for one month. "
+                       "Use for questions about how much was spent and on what.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "period": {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$",
+                           "description": "Month in YYYY-MM format, e.g. 2026-10"},
+                "category": {"type": "string", "description": "Optional category filter, e.g. groceries"},
+            },
+            "required": ["period"],
+        },
+    },
+    "find_subscriptions": {
+        "description": "Find recurring payments (subscriptions) in the transaction history.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "min_occurrences": {"type": "integer", "minimum": 2, "maximum": 12,
+                                    "description": "Minimum number of payments to count as recurring (default 2)"},
+            },
+            "required": [],
+        },
+    },
+    "forecast_balance": {
+        "description": "Forecast the account balance after N days. "
+                       "Requires the user's current balance; ask the user if it is unknown.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "days": {"type": "integer", "minimum": 1, "maximum": 90,
+                         "description": "How many days ahead to forecast (1-90)"},
+                "current_balance": {"type": "number", "description": "The user's current balance"},
+            },
+            "required": ["days"],
+        },
+    },
+}
+
+TOOL_SCHEMAS = [
+    {"type": "function", "function": {"name": name, **spec}} for name, spec in TOOL_SPECS.items()
+]
+
+TOOL_FUNCTIONS = {
+    "analyze_expenses": analyze_expenses,
+    "find_subscriptions": find_subscriptions,
+    "forecast_balance": forecast_balance,
+}
+
+# ---------------------------------------------------------------- validation
+
+_TYPES = {"string": str, "integer": int, "number": (int, float)}
 
 
 def validate_args(tool_name: str, args) -> str | None:
-    """Return an error message if the arguments are invalid, otherwise None.
+    """Return an error message if the arguments are invalid, otherwise None."""
+    if tool_name not in TOOL_SPECS:
+        return f"Unknown tool: {tool_name}"
+    if not isinstance(args, dict):
+        return "Arguments must be a JSON object"
 
-    TODO: implement.
-    """
-    raise NotImplementedError
+    schema = TOOL_SPECS[tool_name]["parameters"]
+    props = schema["properties"]
+
+    for name in schema.get("required", []):
+        if name not in args:
+            return f"Missing required argument: {name}"
+
+    for name, value in args.items():
+        if name not in props:
+            return f"Unexpected argument: {name}"
+        rule = props[name]
+        expected = _TYPES[rule["type"]]
+        if isinstance(value, bool) or not isinstance(value, expected):
+            return f"Argument '{name}' must be of type {rule['type']}"
+        if "minimum" in rule and value < rule["minimum"]:
+            return f"Argument '{name}' must be >= {rule['minimum']}"
+        if "maximum" in rule and value > rule["maximum"]:
+            return f"Argument '{name}' must be <= {rule['maximum']}"
+        if "pattern" in rule and not re.match(rule["pattern"], value):
+            return f"Argument '{name}' has an invalid format"
+    return None
 
 
 def execute_tool(tool_name: str, args, transactions: list[dict]) -> dict:
-    """Validate the arguments and run the tool. Errors are returned as data.
-
-    TODO: implement.
-    """
-    raise NotImplementedError
+    """Validate the arguments and run the tool. Never raises; errors are returned as data."""
+    error = validate_args(tool_name, args)
+    if error:
+        return {"error": f"Invalid arguments: {error}"}
+    try:
+        return TOOL_FUNCTIONS[tool_name](transactions, **args)
+    except Exception as exc:  # a tool must never crash the agent
+        return {"error": f"Tool failed: {exc}"}
