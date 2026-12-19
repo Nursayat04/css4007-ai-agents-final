@@ -48,3 +48,11 @@ def test_execute_tool_returns_error_instead_of_crashing():
 
 def test_execute_tool_runs_valid_tool():
     assert execute_tool("find_subscriptions", {}, DATA)["count"] == 1
+
+
+def test_forecast_refuses_to_extrapolate_from_a_few_days():
+    from datetime import date
+    few = [{"date": date(2026, 12, 19), "amount": 300000.0, "merchant": "Salary", "category": "income"},
+           {"date": date(2026, 12, 19), "amount": -3000.0, "merchant": "Taxi", "category": "transport"}]
+    result = forecast_balance(few, 12, current_balance=500000)
+    assert "Not enough history" in result["error"]
