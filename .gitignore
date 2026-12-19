@@ -13,3 +13,6 @@ Thumbs.db
 .private/
 *.pem
 *.key
+
+# runtime logs and local data written by the app
+logs/
