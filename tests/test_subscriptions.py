@@ -38,7 +38,7 @@ def test_different_amounts_are_not_a_subscription():
 
 
 def test_sample_dataset_finds_expected_subscriptions():
-    data = load_transactions("data/transactions.csv")
+    data = load_transactions("data/sample_transactions.csv")
     names = {s["merchant"] for s in find_subscriptions(data)["subscriptions"]}
     assert {"Netflix", "Spotify"} <= names
     assert "Magnum" not in names

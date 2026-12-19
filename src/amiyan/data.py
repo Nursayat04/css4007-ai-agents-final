@@ -12,7 +12,7 @@ class DataError(ValueError):
     """Raised when the CSV file is missing or malformed."""
 
 
-def load_transactions(path: str | Path) -> list[dict]:
+def load_transactions(path: str | Path, allow_empty: bool = False) -> list[dict]:
     """Read a CSV file and return a list of transactions.
 
     Columns: date (YYYY-MM-DD), amount (negative = expense, positive = income),
@@ -41,6 +41,6 @@ def load_transactions(path: str | Path) -> list[dict]:
             except (ValueError, TypeError, AttributeError) as exc:
                 raise DataError(f"Bad row at line {line_no}: {exc}") from exc
 
-    if not rows:
+    if not rows and not allow_empty:
         raise DataError("The file contains no transactions")
     return rows

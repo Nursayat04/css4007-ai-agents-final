@@ -1,0 +1,52 @@
+date,amount,merchant,category
+2026-09-01,-12000,Fit Zone Gym,health
+2026-09-03,-4400,Magnum,groceries
+2026-09-03,-2150,Yandex Go,transport
+2026-09-04,-3250,Coffee Boom,food
+2026-09-04,-2100,Yandex Go,transport
+2026-09-05,-3490,Netflix,subscriptions
+2026-09-06,-10350,Magnum,groceries
+2026-09-08,-1000,Yandex Go,transport
+2026-09-12,-4700,Magnum,groceries
+2026-09-12,-1990,Spotify,subscriptions
+2026-09-14,-8150,Magnum,groceries
+2026-09-15,-6500,Beeline Internet,utilities
+2026-09-15,-4050,Coffee Boom,food
+2026-09-18,-1550,Yandex Go,transport
+2026-09-19,-5350,Coffee Boom,food
+2026-09-22,-10950,Magnum,groceries
+2026-09-25,250000,Salary,income
+2026-10-01,-12000,Fit Zone Gym,health
+2026-10-03,-4050,Magnum,groceries
+2026-10-05,-4900,Coffee Boom,food
+2026-10-05,-3490,Netflix,subscriptions
+2026-10-05,-1750,Yandex Go,transport
+2026-10-06,-2550,Yandex Go,transport
+2026-10-09,-10600,Magnum,groceries
+2026-10-12,-1990,Spotify,subscriptions
+2026-10-14,-5200,Magnum,groceries
+2026-10-15,-6500,Beeline Internet,utilities
+2026-10-19,-2950,Yandex Go,transport
+2026-10-20,-7250,Coffee Boom,food
+2026-10-20,-7200,Magnum,groceries
+2026-10-20,-1350,Yandex Go,transport
+2026-10-22,-8850,Magnum,groceries
+2026-10-22,-3700,Coffee Boom,food
+2026-10-25,250000,Salary,income
+2026-11-01,-12000,Fit Zone Gym,health
+2026-11-03,-11400,Magnum,groceries
+2026-11-04,-6100,Magnum,groceries
+2026-11-05,-3490,Netflix,subscriptions
+2026-11-07,-3500,Coffee Boom,food
+2026-11-09,-6300,Coffee Boom,food
+2026-11-12,-2250,Yandex Go,transport
+2026-11-12,-1990,Spotify,subscriptions
+2026-11-15,-6500,Beeline Internet,utilities
+2026-11-15,-1950,Yandex Go,transport
+2026-11-16,-1750,Yandex Go,transport
+2026-11-19,-9850,Magnum,groceries
+2026-11-20,-12200,Magnum,groceries
+2026-11-20,-1550,Yandex Go,transport
+2026-11-24,-10300,Magnum,groceries
+2026-11-24,-8800,Coffee Boom,food
+2026-11-25,250000,Salary,income

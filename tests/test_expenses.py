@@ -48,7 +48,7 @@ def test_invalid_period_format_returns_error():
 
 
 def test_sample_dataset_october_has_expected_categories():
-    data = load_transactions("data/transactions.csv")
+    data = load_transactions("data/sample_transactions.csv")
     result = analyze_expenses(data, "2026-10")
     assert result["total_spent"] > 0
     assert "groceries" in result["by_category"]
