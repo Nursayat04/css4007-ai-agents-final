@@ -2,22 +2,28 @@
 
 ## Completed Work
 
+TODO
 
 ## Important Commits
 
+TODO
 
 ## Current Functionality
 
-None.
+TODO
 
 ## Problems Encountered
 
+TODO
 
 ## Solutions
 
+TODO
 
 ## What I Learned
 
+TODO
 
 ## Next Week
 
+TODO
